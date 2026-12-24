@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flight Delay Analytics Dashboard | UMM Informatics</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #eef2ff;
+      --secondary: #3f37c9;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #06b6d4;
+      --dark: #0f172a;
+      --light-bg: #f8fafc;
+      --sidebar-bg: #0b1329;
+      --card-border: #f1f5f9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--light-bg);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      width: 260px;
+      padding: 24px 16px;
+      background-color: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      padding: 0 12px;
+    }
+
+    .sidebar-brand h5 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .sidebar-brand span {
+      display: block;
+      font-size: 0.7rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .nav-link-custom {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      color: #94a3b8;
+      border-radius: 10px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      margin-bottom: 6px;
+    }
+
+    .nav-link-custom:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .nav-link-custom.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.35);
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 24px 32px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      background: #fff;
+      padding: 16px 24px;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      border: 1px solid var(--card-border);
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .dashboard-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+      margin-bottom: 24px;
+    }
+
+    .card-header-custom {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title-custom {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--dark);
+    }
+
+    .card-body-custom {
+      padding: 24px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .form-control, .form-select {
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.12);
+    }
+
+    .btn-predict {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.25);
+      transition: all 0.2s;
+    }
+
+    .btn-predict:hover {
+      box-shadow: 0 6px 18px rgba(67, 97, 238, 0.4);
+      transform: translateY(-1px);
+      color: #fff;
+    }
+
+    .result-badge {
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-delay {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .badge-ontime {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .table-custom th {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: #64748b;
+      background-color: #f8fafc;
+      padding: 14px 16px;
+      border-top: none;
+    }
+
+    .table-custom td {
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    .footer-info {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="icon-wrapper bg-primary text-white" style="width: 38px; height: 38px; border-radius: 8px;">
+        <i class="fa-solid fa-plane-departure"></i>
+      </div>
+      <div>
+        <h5>FLIGHT PREDICT</h5>
+        <span>UAP Machine Learning • UMM</span>
+      </div>
+    </div>
+
+    <nav class="flex-column" style="flex-grow: 1;">
+      <a href="#" class="nav-link-custom active">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#section-predictor" class="nav-link-custom">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Prediksi Jadwal</span>
+      </a>
+      <a href="#section-metrics" class="nav-link-custom">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Evaluasi Model</span>
+      </a>
+      <a href="#section-eda" class="nav-link-custom">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Eksplorasi Data</span>
+      </a>
+    </nav>
+
+    <div class="mt-auto pt-3 border-top border-secondary">
+      <div class="d-flex align-items-center gap-2">
+        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.8rem;">
+          AN
+        </div>
+        <div>
+          <h6 class="m-0 text-white" style="font-size: 0.82rem; font-weight: 600;">Anisa Nabila</h6>
+          <span style="font-size: 0.7rem; color: #64748b;">Informatics UMM</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h4 class="fw-bold m-0" style="font-size: 1.35rem;">Flight Delay Analytics</h4>
+        <p class="text-muted m-0" style="font-size: 0.82rem;">Prediksi Keterlambatan Penerbangan Menggunakan FNN & TabNet</p>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-light text-dark border px-3 py-2">
+          <i class="fa-solid fa-database text-primary me-1"></i> 5.8M Flight Data (US DOT)
+        </span>
+        <span class="badge bg-light text-dark border px-3 py-2">
+          <i class="fa-solid fa-microchip text-success me-1"></i> PyTorch & TabNet
+        </span>
+      </div>
+    </header>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted d-block mb-1" style="font-size: 0.78rem; font-weight: 600;">TOTAL DATASET</span>
+            <h3 class="fw-bold m-0" style="font-size: 1.45rem;">5.819.079</h3>
+            <span class="text-success" style="font-size: 0.75rem;"><i class="fa-solid fa-check-circle"></i> 31 Kolom Tabular</span>
+          </div>
+          <div class="icon-wrapper bg-primary-light text-primary">
+            <i class="fa-solid fa-database"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted d-block mb-1" style="font-size: 0.78rem; font-weight: 600;">DELAY RATE</span>
+            <h3 class="fw-bold m-0" style="font-size: 1.45rem;">17.92%</h3>
+            <span class="text-warning" style="font-size: 0.75rem;"><i class="fa-solid fa-plane-slash"></i> 1.023.498 Penerbangan</span>
+          </div>
+          <div class="icon-wrapper" style="background-color: #fffbeb; color: #d97706;">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted d-block mb-1" style="font-size: 0.78rem; font-weight: 600;">FNN F1-SCORE</span>
+            <h3 class="fw-bold m-0" style="font-size: 1.45rem;">0.3133</h3>
+            <span class="text-primary" style="font-size: 0.75rem;"><i class="fa-solid fa-bolt"></i> Threshold: 0.34</span>
+          </div>
+          <div class="icon-wrapper" style="background-color: #eff6ff; color: #2563eb;">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted d-block mb-1" style="font-size: 0.78rem; font-weight: 600;">TABNET PR-AUC</span>
+            <h3 class="fw-bold m-0" style="font-size: 1.45rem;">0.1795</h3>
+            <span class="text-info" style="font-size: 0.75rem;"><i class="fa-solid fa-network-wired"></i> Attention-based</span>
+          </div>
+          <div class="icon-wrapper" style="background-color: #ecfeff; color: #0891b2;">
+            <i class="fa-solid fa-circle-nodes"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="section-predictor" class="dashboard-card">
+      <div class="card-header-custom">
+        <div>
+          <h5 class="card-title-custom"><i class="fa-solid fa-wand-magic-sparkles text-primary me-2"></i>Prediksi Interaktif Jadwal Penerbangan</h5>
+          <p class="text-muted m-0" style="font-size: 0.78rem;">Pilih preset rute atau sesuaikan dropdown jadwal pra-keberangkatan</p>
+        </div>
+      </div>
+      <div class="card-body-custom">
+        <form method="POST">
+          {% if presets %}
+          <div class="mb-3 d-flex flex-wrap gap-2">
+            {% for key, p in presets.items() %}
+              <a href="/?preset={{ key }}" class="btn btn-sm {% if selected_preset == key %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ p.label }}
+              </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">MASKAPAI (AIRLINE)</label>
+              <select class="form-select" name="airline" required>
+                {% for a in airlines %}
+                  <option value="{{ a.code }}" {% if form.airline == a.code %}selected{% endif %}>{{ a.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">BANDARA ASAL (ORIGIN)</label>
+              <select class="form-select" name="origin" required>
+                {% for ap in airports %}
+                  <option value="{{ ap.code }}" {% if form.origin == ap.code %}selected{% endif %}>{{ ap.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">BANDARA TUJUAN (DESTINATION)</label>
+              <select class="form-select" name="dest" required>
+                {% for ap in airports %}
+                  <option value="{{ ap.code }}" {% if form.dest == ap.code %}selected{% endif %}>{{ ap.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">NOMOR PENERBANGAN</label>
+              <input type="number" class="form-control" name="flight_number" value="{{ form.flight_number }}" required>
+            </div>
+
+            <div class="col-md-2">
+              <label class="form-label">BULAN (1-12)</label>
+              <select class="form-select" name="month" required>
+                {% for m in range(1, 13) %}
+                  <option value="{{ m }}" {% if form.month == m %}selected{% endif %}>Bulan {{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">HARI (1-31)</label>
+              <select class="form-select" name="day" required>
+                {% for d in range(1, 32) %}
+                  <option value="{{ d }}" {% if form.day == d %}selected{% endif %}>Tanggal {{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">HARI DALAM SEMINGGU</label>
+              <select class="form-select" name="day_of_week">
+                {% for d, label in [(1,'1 - Senin'),(2,'2 - Selasa'),(3,'3 - Rabu'),(4,'4 - Kamis'),(5,'5 - Jumat'),(6,'6 - Sabtu'),(7,'7 - Minggu')] %}
+                  <option value="{{ d }}" {% if form.day_of_week == d %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">JADWAL DEPARTURE (HHMM)</label>
+              <input type="number" class="form-control" min="0" max="2359" name="scheduled_departure" value="{{ form.scheduled_departure }}" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">JADWAL ARRIVAL (HHMM)</label>
+              <input type="number" class="form-control" min="0" max="2359" name="scheduled_arrival" value="{{ form.scheduled_arrival }}" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">DURASI (MENIT)</label>
+              <input type="number" class="form-control" min="10" name="scheduled_time" value="{{ form.scheduled_time }}" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">JARAK PENERBANGAN (MIL)</label>
+              <input type="number" class="form-control" min="10" name="distance" value="{{ form.distance }}" required>
+            </div>
+            <div class="col-md-9 d-flex align-items-end">
+              <button type="submit" class="btn-predict w-100">
+                <i class="fa-solid fa-paper-plane me-2"></i>Analisis & Prediksi Keterlambatan
+              </button>
+            </div>
+          </div>
+        </form>
+
+        {% if result %}
+        {% set higher_model = result.higher_model if result.higher_model is defined else ('FNN' if result.fnn_prob >= result.tab_prob else 'TabNet') %}
+        {% set max_prob = result.max_prob if result.max_prob is defined else (result.fnn_prob if result.fnn_prob >= result.tab_prob else result.tab_prob) %}
+        {% set gap_prob = result.gap_prob if result.gap_prob is defined else (result.fnn_prob - result.tab_prob)|abs|round(2) %}
+        {% set consensus = result.consensus if result.consensus is defined else ('Sepakat: ' ~ result.fnn_label if result.fnn_label == result.tab_label else 'Berbeda keputusan (cek threshold)') %}
+
+        <div class="alert border rounded-4 d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-3 bg-white">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-danger">
+              <i class="fa-solid fa-fire me-1"></i>Risiko Tertinggi: {{ higher_model }} ({{ max_prob }}%)
+            </span>
+            <span class="badge bg-light text-dark border">
+              {{ consensus }}
+            </span>
+          </div>
+          <small class="text-muted">
+            Selisih probabilitas: <strong>{{ gap_prob }} poin</strong>
+          </small>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-4 rounded-4 border" style="background: linear-gradient(135deg, #ffffff, #f8fafc);">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-muted" style="font-size: 0.8rem;">
+                  <i class="fa-solid fa-brain text-primary me-1"></i>FEEDFORWARD NEURAL NETWORK (FNN)
+                </span>
+                {% if result.fnn_label == 'Terlambat' %}
+                  <span class="result-badge badge-delay"><i class="fa-solid fa-triangle-exclamation"></i> Terlambat (>15 mnt)</span>
+                {% else %}
+                  <span class="result-badge badge-ontime"><i class="fa-solid fa-circle-check"></i> Tepat Waktu</span>
+                {% endif %}
+              </div>
+              {% if higher_model == 'FNN' %}
+                <div class="mb-2">
+                  <span class="badge rounded-pill text-bg-warning">
+                    <i class="fa-solid fa-arrow-up-right-dots me-1"></i>Risiko Delay Tertinggi
+                  </span>
+                </div>
+              {% endif %}
+              <h1 class="fw-extrabold display-5 m-0 text-dark" style="font-weight: 800;">{{ result.fnn_prob }}%</h1>
+              <p class="text-muted" style="font-size: 0.8rem; margin: 6px 0 16px;">Probabilitas Keterlambatan Kedatangan</p>
+              <div class="progress" style="height: 10px; border-radius: 6px;">
+                <div class="progress-bar {% if result.fnn_label == 'Terlambat' %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ result.fnn_prob }}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-4 rounded-4 border" style="background: linear-gradient(135deg, #ffffff, #f8fafc);">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-muted" style="font-size: 0.8rem;">
+                  <i class="fa-solid fa-network-wired text-info me-1"></i>TABNET (ATTENTION-BASED MODEL)
+                </span>
+                {% if result.tab_label == 'Terlambat' %}
+                  <span class="result-badge badge-delay"><i class="fa-solid fa-triangle-exclamation"></i> Terlambat (>15 mnt)</span>
+                {% else %}
+                  <span class="result-badge badge-ontime"><i class="fa-solid fa-circle-check"></i> Tepat Waktu</span>
+                {% endif %}
+              </div>
+              {% if higher_model == 'TabNet' %}
+                <div class="mb-2">
+                  <span class="badge rounded-pill text-bg-warning">
+                    <i class="fa-solid fa-arrow-up-right-dots me-1"></i>Risiko Delay Tertinggi
+                  </span>
+                </div>
+              {% endif %}
+              <h1 class="fw-extrabold display-5 m-0 text-dark" style="font-weight: 800;">{{ result.tab_prob }}%</h1>
+              <p class="text-muted" style="font-size: 0.8rem; margin: 6px 0 16px;">Probabilitas Keterlambatan Kedatangan</p>
+              <div class="progress" style="height: 10px; border-radius: 6px;">
+                <div class="progress-bar {% if result.tab_label == 'Terlambat' %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ result.tab_prob }}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-card mt-4 mb-0 border">
+          <div class="card-header-custom">
+            <div>
+              <h6 class="card-title-custom" style="font-size: 0.98rem;">
+                <i class="fa-solid fa-chart-simple text-primary me-2"></i>Visualisasi Probabilitas vs Threshold Prediksi
+              </h6>
+              <p class="text-muted m-0" style="font-size: 0.76rem;">
+                Grafik ini otomatis berubah sesuai jadwal penerbangan yang kamu uji
+              </p>
+            </div>
+            <span class="badge bg-light text-dark border">
+              {{ form.airline }} • {{ form.origin }} → {{ form.dest }}
+            </span>
+          </div>
+          <div class="card-body-custom">
+            <div class="row g-4 align-items-center">
+              <div class="col-lg-8">
+                <canvas id="predictionChart" height="120"></canvas>
+              </div>
+              <div class="col-lg-4">
+                <div class="p-3 rounded-4 border bg-light">
+                  <div class="fw-bold mb-2" style="font-size: 0.85rem;">Ringkasan Ambang Batas</div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>FNN Threshold</span>
+                    <strong>{{ (metrics.fnn.threshold * 100)|round(1) if metrics.fnn else 50.0 }}%</strong>
+                  </div>
+                  <div class="d-flex justify-content-between small mb-3">
+                    <span>TabNet Threshold</span>
+                    <strong>{{ (metrics.tabnet.threshold * 100)|round(1) if metrics.tabnet else 50.0 }}%</strong>
+                  </div>
+                  <div class="small text-muted">
+                    Selisih probabilitas:
+                    <strong class="text-dark">{{ gap_prob }} poin</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-4 border mt-4" style="background: linear-gradient(135deg, #eef2ff, #ffffff);">
+          <div class="fw-bold text-primary mb-1" style="font-size: 0.85rem;">
+            <i class="fa-solid fa-lightbulb me-1"></i>Kesimpulan Hasil Prediksi
+          </div>
+          <p class="m-0 text-dark" style="font-size: 0.9rem; line-height: 1.55;">
+            {% if result.conclusion is defined and result.conclusion %}
+              {{ result.conclusion }}
+            {% elif result.fnn_label == result.tab_label %}
+              Kedua model sepakat rute {{ form.airline }} ({{ form.origin }} → {{ form.dest }}) cenderung {{ result.fnn_label|upper }}, dengan risiko tertinggi pada {{ higher_model }} ({{ max_prob }}%).
+            {% else %}
+              Hasil prediksi rute {{ form.airline }} ({{ form.origin }} → {{ form.dest }}) berbeda antar-model: FNN menyatakan {{ result.fnn_label }} ({{ result.fnn_prob }}%) dan TabNet menyatakan {{ result.tab_label }} ({{ result.tab_prob }}%), dengan selisih {{ gap_prob }} poin.
+            {% endif %}
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="section-metrics" class="dashboard-card">
+      <div class="card-header-custom">
+        <div>
+          <h5 class="card-title-custom"><i class="fa-solid fa-gauge-high text-primary me-2"></i>Perbandingan Evaluasi Model (Test Set Bulan 11-12)</h5>
+          <p class="text-muted m-0" style="font-size: 0.78rem;">Evaluasi performa model pada data tidak seimbang (imbalanced dataset)</p>
+        </div>
+      </div>
+      <div class="card-body-custom p-0">
+        <div class="table-responsive">
+          <table class="table table-custom m-0">
+            <thead>
+              <tr>
+                <th>Model Deep Learning</th>
+                <th>Threshold</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>ROC-AUC</th>
+                <th>PR-AUC</th>
+                <th>Training Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if metrics %}
+                {% for model_name, m in metrics.items() %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="icon-wrapper {% if model_name == 'fnn' %}bg-primary-light text-primary{% else %}bg-info-light text-info{% endif %}" style="width: 32px; height: 32px; font-size: 0.9rem; border-radius: 8px;">
+                        <i class="fa-solid {% if model_name == 'fnn' %}fa-brain{% else %}fa-circle-nodes{% endif %}"></i>
+                      </div>
+                      <strong>{{ model_name|upper }}</strong>
+                    </div>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">{{ "%.2f"|format(m.threshold) }}</span></td>
+                  <td>{{ "%.4f"|format(m.precision) }}</td>
+                  <td>{{ "%.4f"|format(m.recall) }}</td>
+                  <td><strong class="text-primary">{{ "%.4f"|format(m.f1) }}</strong></td>
+                  <td>{{ "%.4f"|format(m.roc_auc) }}</td>
+                  <td><span class="text-success fw-bold">{{ "%.4f"|format(m.pr_auc) }}</span></td>
+                  <td><span class="text-muted"><i class="fa-regular fa-clock me-1"></i>{{ m.train_seconds }} s</span></td>
+                </tr>
+                {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="8" class="text-center text-muted py-4">Data model_comparison.json tidak ditemukan.</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-eda" class="dashboard-card">
+      <div class="card-header-custom">
+        <div>
+          <h5 class="card-title-custom"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Eksplorasi & Analisis Dataset (EDA)</h5>
+          <p class="text-muted m-0" style="font-size: 0.78rem;">Karakteristik target delay, proporsi, dan temuan missing values pada 5.8M data</p>
+        </div>
+      </div>
+      <div class="card-body-custom">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="p-3 border rounded-4 bg-white h-100">
+              <h6 class="fw-bold mb-3 text-dark" style="font-size: 0.88rem;"><i class="fa-solid fa-chart-column text-primary me-2"></i>Distribusi Keterlambatan</h6>
+              <img src="/results/distribusi_keterlambatan.png" alt="Distribusi Keterlambatan" class="img-fluid rounded-3 border" style="width: 100%; object-fit: cover;">
+              <p class="text-muted mt-2 mb-0" style="font-size: 0.75rem;">Terlambat: 1,023,498 (17.92%) vs Tidak Terlambat: 4,690,510 (82.08%).</p>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-3 border rounded-4 bg-white h-100">
+              <h6 class="fw-bold mb-3 text-dark" style="font-size: 0.88rem;"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Persentase Proporsi</h6>
+              <img src="/results/persentase_keterlambatan.png" alt="Persentase Keterlambatan" class="img-fluid rounded-3 border" style="width: 100%; object-fit: cover;">
+              <p class="text-muted mt-2 mb-0" style="font-size: 0.75rem;">Ketidakseimbangan kelas (class imbalance) terlihat dominan di 82.08% non-delay.</p>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-3 border rounded-4 bg-white h-100">
+              <h6 class="fw-bold mb-3 text-dark" style="font-size: 0.88rem;"><i class="fa-solid fa-triangle-exclamation text-primary me-2"></i>Missing Values (10 Tertinggi)</h6>
+              <img src="/results/missing_values_visualisasi.png" alt="Missing Values" class="img-fluid rounded-3 border" style="width: 100%; object-fit: cover;">
+              <p class="text-muted mt-2 mb-0" style="font-size: 0.75rem;">Kolom alasan delay kosong tinggi (>81%) karena hanya dicatat untuk penerbangan delay.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-info">
+      <p class="m-0">© 2026 UAP Praktikum Pembelajaran Mesin • Universitas Muhammadiyah Malang</p>
+      <p class="m-0 text-muted" style="font-size: 0.72rem;">Dikembangkan oleh Anisa Nabila — Teknik Informatika UMM</p>
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  {% if result %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const ctx = document.getElementById("predictionChart").getContext("2d");
+    const fnnProb = {{ result.fnn_prob }};
+    const tabProb = {{ result.tab_prob }};
+    const fnnThr = {{ ((metrics.fnn.threshold if metrics.fnn else 0.5) * 100)|round(2) }};
+    const tabThr = {{ ((metrics.tabnet.threshold if metrics.tabnet else 0.5) * 100)|round(2) }};
+
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Feedforward NN (FNN)", "TabNet"],
+        datasets: [
+          {
+            label: "Probabilitas Delay (%)",
+            data: [fnnProb, tabProb],
+            backgroundColor: [
+              fnnProb >= fnnThr ? "rgba(245, 158, 11, 0.85)" : "rgba(16, 185, 129, 0.85)",
+              tabProb >= tabThr ? "rgba(245, 158, 11, 0.85)" : "rgba(6, 182, 212, 0.85)"
+            ],
+            borderRadius: 10,
+            maxBarThickness: 90
+          },
+          {
+            label: "Threshold Keputusan (%)",
+            data: [fnnThr, tabThr],
+            type: "line",
+            borderColor: "#ef4444",
+            borderDash: [6, 6],
+            pointBackgroundColor: "#ef4444",
+            pointRadius: 5,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { callback: (v) => v + "%" }
+          }
+        },
+        plugins: {
+          legend: { position: "top" }
+        }
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>
