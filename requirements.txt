@@ -1,6 +1,6 @@
 streamlit
 flask
-torch==2.6.0 
+torch
 pytorch-tabnet
 scikit-learn
 joblib
