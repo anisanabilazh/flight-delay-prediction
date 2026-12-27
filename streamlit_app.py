@@ -491,7 +491,41 @@ if menu in ("Dashboard", "Prediksi Jadwal"):
 elif menu == "Evaluasi Model":
     st.markdown('<div class="top-card"><h3 style="margin:0;">Evaluasi Model (FNN vs TabNet)</h3></div>', unsafe_allow_html=True)
     if comp:
-        st.json(comp)
+        fnn_m = comp.get("fnn", {})
+        tab_m = comp.get("tabnet", {})
+
+        df_eval = pd.DataFrame(
+            [
+                {
+                    "Model": "FNN",
+                    "Threshold": round(float(fnn_m.get("threshold", 0.34)), 2),
+                    "Precision": round(float(fnn_m.get("precision", 0)), 4),
+                    "Recall": round(float(fnn_m.get("recall", 0)), 4),
+                    "F1-Score": round(float(fnn_m.get("f1", 0)), 4),
+                    "ROC-AUC": round(float(fnn_m.get("roc_auc", 0)), 4),
+                    "PR-AUC": round(float(fnn_m.get("pr_auc", 0)), 4),
+                    "Train Time (s)": round(float(fnn_m.get("train_seconds", 0)), 2),
+                },
+                {
+                    "Model": "TabNet",
+                    "Threshold": round(float(tab_m.get("threshold", 0.20)), 2),
+                    "Precision": round(float(tab_m.get("precision", 0)), 4),
+                    "Recall": round(float(tab_m.get("recall", 0)), 4),
+                    "F1-Score": round(float(tab_m.get("f1", 0)), 4),
+                    "ROC-AUC": round(float(tab_m.get("roc_auc", 0)), 4),
+                    "PR-AUC": round(float(tab_m.get("pr_auc", 0)), 4),
+                    "Train Time (s)": round(float(tab_m.get("train_seconds", 0)), 2),
+                },
+            ]
+        )
+
+        st.dataframe(df_eval, hide_index=True, width="stretch")
+
+        chart_df = df_eval.set_index("Model")[["Precision", "Recall", "F1-Score", "ROC-AUC", "PR-AUC"]]
+        st.bar_chart(chart_df, width="stretch")
+
+        with st.expander("Lihat JSON mentah (model_comparison.json)"):
+            st.json(comp)
     else:
         st.dataframe(
             pd.DataFrame(
@@ -500,6 +534,7 @@ elif menu == "Evaluasi Model":
                     {"Model": "TabNet", "Threshold": 0.20, "Precision": 0.1856, "Recall": 0.0488, "F1": 0.0772, "ROC-AUC": 0.5178, "PR-AUC": 0.1795},
                 ]
             ),
+            hide_index=True,
             width="stretch",
         )
 
