@@ -118,9 +118,10 @@ Setelah server aktif, buka browser dan akses **`http://127.0.0.1:5000`**.
 ---
 
 ### Grafik & Artefak Evaluasi
-- `results/distribusi_keterlambatan.png` — Distribusi keterlambatan
-- `results/persentase_keterlambatan.png` — Proporsi kelas target
-- `results/missing_values_visualisasi.png` — Visualisasi *missing values*
+- ![Distribusi Keterlambatan](results/distribusi_keterlambatan.png)
+- ![Proporsi Kelas Target](results/persentase_keterlambatan.png)
+- ![Visualisasi Missing Values](results/missing_values_visualisasi.png)
+
 
 ---
 
