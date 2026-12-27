@@ -105,7 +105,7 @@ Evaluasi dilakukan pada data uji (**bulan 11–12**) dengan memprioritaskan metr
 Pastikan **Python 3.10+** sudah terpasang di perangkat.
 
 ```powershell
-git clone [https://github.com/anisanabilazh/flight-delay-prediction.git](https://github.com/anisanabilazh/flight-delay-prediction.git)
+git clone (https://github.com/anisanabilazh/flight-delay-prediction.git)
 cd flight-delay-prediction
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -114,6 +114,13 @@ python -m flask --app web.flask_app run --debug --host 127.0.0.1 --port 5000
 ```
 
 Setelah server aktif, buka browser dan akses **`http://127.0.0.1:5000`**.
+
+---
+
+### Grafik & Artefak Evaluasi
+- `results/distribusi_keterlambatan.png` — Distribusi keterlambatan
+- `results/persentase_keterlambatan.png` — Proporsi kelas target
+- `results/missing_values_visualisasi.png` — Visualisasi *missing values*
 
 ---
 
