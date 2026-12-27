@@ -127,9 +127,15 @@ Setelah server aktif, buka browser dan akses **`http://127.0.0.1:5000`**.
 
 ## 6. Live Demo & Repositori
 
-- **Repositori GitHub:** https://github.com/anisanabilazh/flight-delay-prediction
-- **Live Demo:** Demo lokal di `http://127.0.0.1:5000`. (*Deployment* publik pada platform *free tier* belum aktif karena Render meminta kartu verifikasi pada alur *deploy*, sedangkan Hugging Face Spaces mengunci SDK Docker/Gradio pada paket berbayar.)
+- **Streamlit Cloud (Live Demo):** https://flight-delay-uap-anisa.streamlit.app
+- **Local Flask Mirror (UAP Primary Demo):** `http://127.0.0.1:5000` (menjalankan antarmuka Flask penuh + inferensi FNN & TabNet secara lokal, dilengkapi rekaman layar sebagai cadangan)
+- **Repository:** https://github.com/anisanabilazh/flight-delay-prediction
 
+> **Catatan Hosting & Kompatibilitas:** Aplikasi inti dirancang dengan Flask + PyTorch (`FNN` & `TabNet`). Pada percobaan *deployment* gratis lintas *platform*:
+> - **PythonAnywhere:** gagal saat instalasi/penyimpanan wheel `torch` (>512 MB, `[Errno 122]`).
+> - **Render:** terhambat verifikasi metode pembayaran/kartu.
+> - **Hugging Face Spaces:** alur *hosting* gratis lebih diarahkan ke Gradio/Docker berbayar untuk eksekusi Flask aktif.
+> - **Streamlit Community Cloud:** berhasil jalan di Python 3.14 setelah *unpin* `torch`, namun tetap memakai *local Flask mirror* sebagai acuan utama saat sidang UAP.
 ---
 
 ## 7. Struktur Proyek
